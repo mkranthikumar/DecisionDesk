@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Decision Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#0e1116);--card:light-dark(#fff,#161b22);--ink:light-dark(#1b1f24,#e6edf3);--mute:light-dark(#6b7280,#8b95a1);--line:light-dark(#e6e3da,#262d36);--acc:light-dark(#0f766e,#2dd4bf);--up:light-dark(#15803d,#4ade80);--dn:light-dark(#b91c1c,#f87171);--warn:light-dark(#b45309,#fbbf24);--soft:light-dark(#f0eee7,#1d242d)}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Work Sans',system-ui,sans-serif}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;margin:0;font-weight:700}
+dd,.mono,td+td{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:auto;padding:12px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font:700 19px Fraunces,serif}.brand b{color:var(--acc)}
+form{flex:1;min-width:220px;display:flex;gap:8px}
+input,button{font:inherit;color:inherit}
+input{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;outline:none;transition:.15s}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+form input{flex:1}#q{text-transform:uppercase}#q::placeholder{text-transform:none}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer}.btn:hover{border-color:var(--acc)}
+.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#04201d);font-weight:600}
+.ico{width:40px;padding:9px 0}
+main{max-width:1100px;margin:auto;padding:20px 18px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}main>section>.card:first-child{margin-top:0}
+.card h3{font-size:17px;margin-bottom:10px}.card h4{font-size:15px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}.grid>.card{margin:0}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;font-size:13.5px;font-weight:600;text-align:right}
+.head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.head h2{font-size:clamp(24px,4vw,32px)}.price{font:600 32px 'JetBrains Mono',monospace}
+.sub{color:var(--mute);font-size:13px}.badge{display:inline-block;background:var(--soft);border-radius:8px;padding:2px 9px;font-size:12px;margin:6px 6px 0 0;color:var(--mute)}
+.up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--warn)}a{color:var(--acc)}
+.hero{text-align:center;padding:60px 10px}.hero h1{font-size:clamp(28px,5vw,42px)}.hero p{color:var(--mute);max-width:560px;margin:12px auto 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.hero .chips{justify-content:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 12px;font:500 13px 'JetBrains Mono',monospace;cursor:pointer}.chip:hover{border-color:var(--acc);color:var(--acc)}
+.keybox{display:flex;gap:8px;max-width:460px;margin:0 auto 22px}.keybox input{flex:1}
+.news a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.news a:hover b{color:var(--acc)}.news small{color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font:700 16px Fraunces,serif}
+.scroll{max-height:420px;overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--mute);font-weight:500}td+td,th+th{text-align:right}
+.msg{padding:14px 18px;border-radius:12px;background:var(--soft);margin-bottom:16px;font-size:14px}
+.vh{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}.vt{font:700 clamp(26px,5vw,38px) Fraunces,serif}.big{font:600 28px 'JetBrains Mono',monospace;text-align:right}
+.pbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0;font:600 12px 'JetBrains Mono',monospace;color:#fff}.pbar i{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-style:normal;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:14px}
+ul.r{list-style:none;margin:0;padding:0}ul.r li{padding:7px 0 7px 22px;border-bottom:1px solid var(--line);position:relative;font-size:14px}ul.r li:before{content:attr(data-i);position:absolute;left:0;font-weight:700}
+.cat{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;padding:5px 0;font-size:14px}.cat span:last-child{font:600 13px 'JetBrains Mono',monospace;text-align:right}
+.meter{height:10px;border-radius:5px;background:var(--soft);position:relative}.meter i{position:absolute;top:0;bottom:0;border-radius:5px}.meter:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--mute);opacity:.5}
+.skel{height:120px;border-radius:14px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200%;animation:sk 1.2s infinite;margin-bottom:14px}@keyframes sk{to{background-position:-200%}}
+.disc{font-size:12.5px;color:var(--mute);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;opacity:0;transition:.25s;font-size:14px}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media print{header,.btn{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><b>◢</b> Decision Desk</div>
+  <form id="f" autocomplete="off"><input id="q" list="sg" placeholder="Ticker, e.g. AAPL  ( / )" aria-label="Ticker"><datalist id="sg"></datalist><button class="btn p">Analyze</button></form>
+  <button class="btn" id="expc" hidden>⬇ CSV</button><button class="btn" id="exph" hidden>⬇ Report (HTML)</button>
+  <button class="btn ico" id="cfg" title="API key">⚙</button>
+  <button class="btn ico" id="theme" title="Light / dark">☾</button>
+</div></header>
+<main>
+  <section id="hero" class="hero">
+    <h1>Buy, keep or sell? Weighted and explained.</h1>
+    <p>Pulls the fundamentals, scores 20 factors across valuation, profitability, growth, balance sheet, analyst view and momentum, then gives a Buy / Keep / Sell split with reasons. A free key makes it work.</p>
+    <div class="keybox" id="kb"><input id="k2" type="password" placeholder="Paste free Finnhub API key"><button class="btn p" id="k2s">Save</button></div>
+    <p class="sub" id="kh"><a href="https://finnhub.io/register" target="_blank" rel="noopener">Get a free key</a> (30 seconds, stored only in this browser)</p>
+    <div class="chips" id="ex"></div>
+  </section>
+  <div id="load" hidden><div class="skel"></div><div class="skel"></div></div>
+  <div id="msg" class="msg" hidden></div>
+  <section id="out" hidden></section>
+</main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
+const key=()=>LS.get('fhkey','');let D=null;
+
+/* theme */
+const mq=matchMedia('(prefers-color-scheme: dark)'),dark=()=>{const t=LS.get('theme',null);return t?t==='dark':mq.matches};
+function theme(){document.documentElement.dataset.theme=LS.get('theme','')||'';$('#theme').textContent=dark()?'☀':'☾'}
+$('#theme').onclick=()=>{LS.set('theme',dark()?'light':'dark');theme()};mq.onchange=theme;
+
+/* formatting */
+const num=(v,d=2)=>Number(v).toLocaleString('en',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cmp=(v,c)=>{try{return new Intl.NumberFormat('en',c?{style:'currency',currency:c,notation:'compact',maximumFractionDigits:2}:{notation:'compact',maximumFractionDigits:2}).format(v)}catch{return num(v)}};
+const money=(v,c)=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:c||'USD'}).format(v)}catch{return num(v)}};
+const col=v=>`<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${num(v)}%</span>`;
+const F={n:v=>num(v),p:v=>num(v)+'%',g:col,m:(v,c)=>cmp(v*1e6,c),v:v=>cmp(v*1e6),c:(v,c)=>money(v,c),t:v=>esc(v)};
+
+/* network (Finnhub allows direct browser calls) */
+async function fh(p,q){
+  const r=await fetch('https://finnhub.io/api/v1/'+p+'?'+new URLSearchParams({...q,token:key()}));
+  if(r.status===401||r.status===403)throw new Error('Finnhub rejected the request: invalid key, or this symbol or endpoint is not on the free plan (US stocks and ETFs only).');
+  if(r.status===429)throw new Error('Finnhub rate limit reached (free plan: 60 calls/min). Wait a minute and retry.');
+  if(!r.ok)throw new Error('Finnhub error '+r.status);return r.json();
+}
+const PROX=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
+async function yahooLite(sym){
+  const u=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1d`;
+  for(const P of PROX){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+    try{const r=await fetch(P(u),{signal:c.signal});clearTimeout(t);if(!r.ok)continue;const m=(await r.json()).chart?.result?.[0]?.meta;if(m)return m}catch{clearTimeout(t)}}
+  return null;
+}
+
+/* ---------- static information sections ---------- */
+const SEC=[
+ ['Trading & risk',[['52-week high',['52WeekHigh'],'c'],['52-week low',['52WeekLow'],'c'],['52-week high date',['52WeekHighDate'],'t'],['52-week low date',['52WeekLowDate'],'t'],['Beta',['beta'],'n'],['Volatility (3M daily return std)',['3MonthADReturnStd'],'p'],['Avg volume (10 day)',['10DayAverageTradingVolume'],'v'],['Avg volume (3 month)',['3MonthAverageTradingVolume'],'v'],['5-day return',['5DayPriceReturnDaily'],'g'],['13-week return',['13WeekPriceReturnDaily'],'g'],['26-week return',['26WeekPriceReturnDaily'],'g'],['52-week return',['52WeekPriceReturnDaily'],'g'],['Year-to-date return',['yearToDatePriceReturnDaily'],'g'],['vs S&P 500, 13 weeks',['priceRelativeToS&P50013Week'],'g'],['vs S&P 500, 26 weeks',['priceRelativeToS&P50026Week'],'g'],['vs S&P 500, 52 weeks',['priceRelativeToS&P50052Week'],'g']]],
+ ['Valuation',[['P/E (TTM)',['peTTM','peBasicExclExtraTTM'],'n'],['P/E (annual)',['peAnnual'],'n'],['P/E (normalized)',['peNormalizedAnnual'],'n'],['Forward P/E',['forwardPE'],'n'],['PEG',['pegTTM','pegRatio'],'n'],['Price / book',['pbQuarterly','pbAnnual'],'n'],['Price / sales (TTM)',['psTTM'],'n'],['Price / free cash flow',['pfcfShareTTM'],'n'],['EV / free cash flow',['currentEv/freeCashFlowTTM'],'n']]],
+ ['Per share & cash flow',[['EPS (TTM)',['epsTTM','epsBasicExclExtraItemsTTM'],'c'],['EPS (annual)',['epsAnnual','epsBasicExclExtraItemsAnnual'],'c'],['Revenue / share (TTM)',['revenuePerShareTTM'],'c'],['EBITDA / share (TTM)',['ebitdPerShareTTM'],'c'],['Cash flow / share (TTM)',['cashFlowPerShareTTM'],'c'],['Free cash flow / share (TTM)',['freeCashFlowPerShareTTM'],'c'],['Book value / share',['bookValuePerShareQuarterly'],'c'],['Tangible book / share',['tangibleBookValuePerShareQuarterly'],'c'],['Cash / share',['cashPerSharePerShareQuarterly'],'c']]],
+ ['Profitability',[['Gross margin (TTM)',['grossMarginTTM'],'p'],['Operating margin (TTM)',['operatingMarginTTM'],'p'],['Pre-tax margin (TTM)',['pretaxMarginTTM'],'p'],['Net margin (TTM)',['netProfitMarginTTM'],'p'],['Return on equity (TTM)',['roeTTM'],'p'],['Return on assets (TTM)',['roaTTM'],'p'],['Return on invested capital',['roiTTM'],'p']]],
+ ['5-year averages',[['Gross margin 5Y',['grossMargin5Y'],'p'],['Operating margin 5Y',['operatingMargin5Y'],'p'],['Net margin 5Y',['netProfitMargin5Y'],'p'],['ROE 5Y',['roe5Y'],'p'],['ROA 5Y',['roa5Y'],'p'],['ROI 5Y',['roi5Y'],'p'],['Dividend yield 5Y',['dividendYield5Y'],'p']]],
+ ['Growth',[['Revenue, TTM YoY',['revenueGrowthTTMYoy'],'g'],['Revenue, latest quarter YoY',['revenueGrowthQuarterlyYoy'],'g'],['Revenue, 3Y CAGR',['revenueGrowth3Y'],'g'],['Revenue, 5Y CAGR',['revenueGrowth5Y'],'g'],['EPS, TTM YoY',['epsGrowthTTMYoy'],'g'],['EPS, latest quarter YoY',['epsGrowthQuarterlyYoy'],'g'],['EPS, 3Y CAGR',['epsGrowth3Y'],'g'],['EPS, 5Y CAGR',['epsGrowth5Y'],'g'],['Free cash flow, 5Y CAGR',['focfCagr5Y'],'g'],['Book value, 5Y growth',['bookValueShareGrowth5Y'],'g']]],
+ ['Financial health',[['Current ratio',['currentRatioQuarterly'],'n'],['Quick ratio',['quickRatioQuarterly'],'n'],['Total debt / equity',['totalDebt/totalEquityQuarterly'],'n'],['Long-term debt / equity',['longTermDebt/equityQuarterly'],'n'],['Interest coverage',['netInterestCoverageTTM'],'n']]],
+ ['Efficiency',[['Asset turnover',['assetTurnoverTTM'],'n'],['Inventory turnover',['inventoryTurnoverTTM'],'n'],['Receivables turnover',['receivablesTurnoverTTM'],'n'],['Revenue / employee',['revenueEmployeeTTM'],'v'],['Net income / employee',['netIncomeEmployeeTTM'],'v']]],
+ ['Dividends',[['Dividend / share (annual)',['dividendPerShareAnnual'],'c'],['Dividend yield',['dividendYieldIndicatedAnnual','currentDividendYieldTTM'],'p'],['Payout ratio',['payoutRatioTTM'],'p'],['Dividend growth, 5Y',['dividendGrowthRate5Y'],'g']]]
+];
+
+/* ---------- decision engine: 20 weighted factors (weights sum to 100) ---------- */
+const first=(M,ks)=>{for(const k of ks)if(typeof M[k]==='number')return M[k]};
+const band=(v,c,low)=>low?(v<=c[0]?1:v<=c[1]?.5:v<=c[2]?0:v<=c[3]?-.5:-1):(v>=c[3]?1:v>=c[2]?.5:v>=c[1]?0:v>=c[0]?-.5:-1);
+// metric factor: category, label, weight, keys, cuts, lowerIsBetter, formatter, benchmark note, strict-negative flag
+const H=(cat,l,w,ks,cuts,low,fmt,n,strict)=>[cat,l,w,c=>{const v=first(c.M,ks);if(v==null)return null;let s=band(v,cuts,low);if(low&&(strict?v<0:v<=0))s=-1;return{v:fmt(v),s,n}}];
+const x=v=>num(v)+'x',pc=v=>num(v)+'%';
+const FACT=[
+ H('Valuation','P/E (TTM)',9,['peTTM','peBasicExclExtraTTM'],[12,20,30,45],1,x,'cheap under 20x, expensive over 30x; negative earnings score worst'),
+ H('Valuation','Price / sales',5,['psTTM'],[1,3,6,12],1,x,'cheap under 3x, expensive over 6x'),
+ H('Valuation','Price / book',4,['pbQuarterly','pbAnnual'],[1.5,3,6,12],1,x,'cheap under 3x, expensive over 6x'),
+ H('Valuation','Price / free cash flow',7,['pfcfShareTTM'],[12,20,30,45],1,x,'cheap under 20x, expensive over 30x'),
+ H('Profitability','Net margin',5,['netProfitMarginTTM'],[0,5,12,20],0,pc,'strong above 12%, weak below 5%'),
+ H('Profitability','Operating margin',5,['operatingMarginTTM'],[0,8,15,25],0,pc,'strong above 15%, weak below 8%'),
+ H('Profitability','Return on equity',5,['roeTTM'],[0,8,15,25],0,pc,'strong above 15%, weak below 8%'),
+ H('Profitability','Return on invested capital',5,['roiTTM','roaTTM'],[0,4,9,15],0,pc,'strong above 9%, weak below 4%'),
+ H('Growth','Revenue growth (3Y CAGR)',5,['revenueGrowth3Y','revenueGrowth5Y'],[0,4,10,20],0,pc,'strong above 10%, weak below 4%'),
+ H('Growth','Revenue growth (TTM YoY)',5,['revenueGrowthTTMYoy'],[-5,2,8,18],0,pc,'strong above 8%, shrinking below 2%'),
+ H('Growth','EPS growth (3Y CAGR)',5,['epsGrowth3Y','epsGrowth5Y'],[-5,3,10,20],0,pc,'strong above 10%, weak below 3%'),
+ H('Growth','EPS growth (TTM YoY)',5,['epsGrowthTTMYoy'],[-10,0,10,25],0,pc,'strong above 10%, falling below 0%'),
+ H('Financial health','Current ratio',4,['currentRatioQuarterly'],[.8,1.1,1.5,2.2],0,x,'comfortable above 1.5x, tight below 1.1x'),
+ H('Financial health','Debt / equity',6,['totalDebt/totalEquityQuarterly'],[.3,.8,1.5,2.5],1,x,'conservative under 0.8x, heavy over 1.5x',1),
+ H('Financial health','Interest coverage',5,['netInterestCoverageTTM'],[1.5,3,6,12],0,x,'comfortable above 6x, risky below 3x'),
+ ['Analysts & insiders','Analyst consensus',5,c=>{const r=c.rc?.[0];if(!r)return null;const t=r.strongBuy+r.buy+r.hold+r.sell+r.strongSell;if(!t)return null;return{v:`${r.strongBuy+r.buy} of ${t} buy`,s:(r.strongBuy+.5*r.buy-.5*r.sell-r.strongSell)/t,n:'share of analysts rating Buy vs Sell, '+r.period}}],
+ ['Analysts & insiders','Earnings surprises',3,c=>{const e=(c.er||[]).slice(0,4).filter(e=>e.surprisePercent!=null);if(e.length<2)return null;const a=e.reduce((s,e)=>s+e.surprisePercent,0)/e.length;return{v:(a>=0?'+':'')+num(a)+'% avg',s:band(a,[-5,0,3,8]),n:`average beat or miss over the last ${e.length} quarters`}}],
+ ['Analysts & insiders','Insider sentiment',2,c=>{const d=c.ins?.data;if(!d?.length)return null;const a=d.reduce((s,e)=>s+(e.mspr||0),0)/d.length;return{v:num(a,1)+' MSPR',s:band(a,[-20,-5,5,20]),n:'average monthly insider buy/sell pressure, last 6 months'}}],
+ ['Momentum','Position in 52-week range',4,c=>{const h=c.M['52WeekHigh'],l=c.M['52WeekLow'];if(!c.price||h==null||l==null||h<=l)return null;const p=(c.price-l)/(h-l);return{v:num(p*100,0)+'%',s:band(p,[.15,.35,.6,.85]),n:'higher in the range means stronger trend'}}],
+ H('Momentum','26-week return',3,['26WeekPriceReturnDaily'],[-15,-5,5,20],0,pc,'strong above 5%, weak below -5%'),
+ H('Momentum','52-week return',3,['52WeekPriceReturnDaily'],[-20,-5,8,25],0,pc,'strong above 8%, weak below -5%')
+];
+const word=s=>s>=.75?'very favorable':s>=.25?'favorable':s>-.25?'neutral':s>-.75?'unfavorable':'very unfavorable';
+function decide(c){
+  const fs=[];for(const [cat,l,w,fn] of FACT){let r=null;try{r=fn(c)}catch{}if(r&&isFinite(r.s))fs.push({cat,l,w,...r})}
+  if(fs.length<5)return null;
+  const tw=fs.reduce((a,f)=>a+f.w,0),S=fs.reduce((a,f)=>a+f.w*f.s,0)/tw;fs.forEach(f=>f.pts=f.w*f.s/tw*100);
+  const cats={};fs.forEach(f=>{const k=cats[f.cat]??={w:0,sw:0};k.w+=f.w;k.sw+=f.w*f.s});
+  const eb=Math.exp(2.5*S),es=Math.exp(-2.5*S),eh=Math.exp(.6),t=eb+es+eh,pb=Math.round(eb/t*100),ps=Math.round(es/t*100),ph=100-pb-ps;
+  const cs=Object.entries(cats).map(([k,v])=>({k,s:v.sw/v.w,w:v.w})).sort((a,b)=>b.s-a.s);
+  const top=pb>ph&&pb>ps?'Buy':ps>ph&&ps>pb?'Sell':'Keep',srt=[pb,ph,ps].sort((a,b)=>b-a);
+  const pos=fs.filter(f=>f.s>=.25).sort((a,b)=>b.pts-a.pts),neg=fs.filter(f=>f.s<=-.25).sort((a,b)=>a.pts-b.pts),M=c.M,fl=[];
+  const eps=first(M,['epsTTM','epsBasicExclExtraItemsTTM']),pay=M.payoutRatioTTM,de=M['totalDebt/totalEquityQuarterly'],ic=M.netInterestCoverageTTM,dy=first(M,['dividendYieldIndicatedAnnual','currentDividendYieldTTM']);
+  if(eps!=null&&eps<=0)fl.push(['−','Loss-making: trailing EPS is negative.']);
+  if(pay>100)fl.push(['−','Dividend payout exceeds 100% of earnings, so the dividend may be at risk.']);
+  if(de>2.5)fl.push(['−','Very high leverage: debt/equity '+num(de)+'x.']);
+  if(ic!=null&&ic<2)fl.push(['−','Thin interest coverage ('+num(ic)+'x).']);
+  if(M.beta>1.5)fl.push(['!','High volatility: beta '+num(M.beta)+', so expect larger swings than the market.']);
+  if(c.price&&M['52WeekLow']&&c.price<=M['52WeekLow']*1.1)fl.push(['!','Trading within 10% of its 52-week low.']);
+  if(dy>=3&&pay>0&&pay<75)fl.push(['+','Income profile: '+num(dy)+'% yield with a payout ratio of '+num(pay,0)+'%.']);
+  if(M.netProfitMarginTTM>20&&M.roeTTM>20)fl.push(['+','High-quality profile: net margin and ROE both above 20%.']);
+  const why=top==='Buy'?`Buy leads because ${pos.length} of ${fs.length} scored factors are favorable, led by ${cs[0].k.toLowerCase()}. ${neg.length?'Main watch-out: '+neg[0].l.toLowerCase()+'.':'No factor is meaningfully negative.'}`
+   :top==='Sell'?`Sell leads because ${neg.length} of ${fs.length} scored factors are unfavorable, mainly ${cs.at(-1).k.toLowerCase()}. ${pos.length?'Offsetting strength: '+pos[0].l.toLowerCase()+'.':'There are no strong offsetting positives.'}`
+   :`Signals are mixed: ${pos.length} favorable and ${neg.length} unfavorable factors roughly offset each other (best area: ${cs[0].k.toLowerCase()}, weakest: ${cs.at(-1).k.toLowerCase()}), so holding is the lowest-regret call.`;
+  return{fs,S,tw,pb,ph,ps,cs,top,pos,neg,fl,why,close:srt[0]-srt[1]<10,low:tw<50};
+}
+
+/* ---------- build ---------- */
+function build(sym,q,p,m,rc,er,pe,nw,ins){
+  const cu=p?.currency||'USD',M=m?.metric||{},o={sym,cu,sections:[],csv:[],M,metrics:M};
+  Object.assign(o,{name:p?.name||sym,price:q?.c,d:q?.d,dp:q?.dp,t:q?.t});
+  o.badges=[p?.exchange,p?.finnhubIndustry,p?.country,cu,p?.ipo&&'IPO '+p.ipo].filter(Boolean);
+  const prof=[['Name',esc(p?.name)],['Ticker',esc(p?.ticker)],['Exchange',esc(p?.exchange)],['Industry',esc(p?.finnhubIndustry)],['Country',esc(p?.country)],['IPO date',esc(p?.ipo)],
+    p?.marketCapitalization&&['Market cap',cmp(p.marketCapitalization*1e6,cu)],p?.shareOutstanding&&['Shares outstanding',cmp(p.shareOutstanding*1e6)],p?.weburl&&['Website',`<a href="${esc(p.weburl)}" target="_blank" rel="noopener">${esc(p.weburl.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a>`],p?.phone&&['Phone',esc(p.phone)]].filter(r=>r&&r[1]);
+  o.sections.push(['Company',prof]);
+  if(q?.c)o.sections.push(['Today',[['Open',money(q.o,cu)],['High',money(q.h,cu)],['Low',money(q.l,cu)],['Previous close',money(q.pc,cu)]]]);
+  for(const [t,rows] of SEC){const out=[];for(const [l,ks,f] of rows){const k=ks.find(k=>M[k]!=null&&M[k]!=='');if(k)out.push([l,F[f](M[k],cu)]),o.csv.push([t,l,M[k]])}
+    if(t==='Trading & risk'&&q?.c&&M['52WeekHigh']>M['52WeekLow'])out.splice(2,0,['Position in 52-week range',num((q.c-M['52WeekLow'])/(M['52WeekHigh']-M['52WeekLow'])*100,0)+'%']);o.sections.push([t,out])}
+  const r0=rc?.[0];if(r0){const a=[['Strong buy',r0.strongBuy],['Buy',r0.buy],['Hold',r0.hold],['Sell',r0.sell],['Strong sell',r0.strongSell]];o.sections.push([`Analyst view (${r0.period})`,a]);a.forEach(z=>o.csv.push(['Analyst view',z[0],z[1]]))}
+  const e4=(er||[]).slice(0,4);if(e4.length){o.sections.push(['Latest earnings',e4.map(e=>[`${e.year} Q${e.quarter}`,`${e.actual==null?'—':num(e.actual)} vs est. ${e.estimate==null?'—':num(e.estimate)} ${e.surprisePercent==null?'':col(e.surprisePercent)}`])]);
+    e4.forEach(e=>o.csv.push(['Earnings',`${e.year} Q${e.quarter}`,`actual ${e.actual}; estimate ${e.estimate}; surprise% ${e.surprisePercent}`]))}
+  if(ins?.data?.length){const net=ins.data.reduce((a,e)=>a+(e.change||0),0),av=ins.data.reduce((a,e)=>a+(e.mspr||0),0)/ins.data.length;o.sections.push(['Insider activity (6 months)',[['Net shares bought / sold',(net>=0?'+':'')+cmp(net)],['Avg monthly MSPR',num(av,1)],['Reading',av>5?'<span class="up">Net buying</span>':av<-5?'<span class="dn">Net selling</span>':'Neutral']]])}
+  o.pe=(pe||[]).filter(s=>s!==sym);o.news=(nw||[]).slice(0,10);Object.entries(M).forEach(([k,v])=>o.csv.push(['All metrics',k,v]));
+  o.dec=decide({M,price:q?.c,rc,er,ins});
+  if(o.dec){const d=o.dec;o.csv.unshift(['Decision','Buy %',d.pb],['Decision','Keep %',d.ph],['Decision','Sell %',d.ps],['Decision','Verdict',d.top],['Decision','Weighted score (-100..100)',(d.S*100).toFixed(1)],['Decision','Data coverage %',d.tw],
+    ...d.fs.map(f=>['Scorecard',`${f.cat} | ${f.l}`,`value ${f.v}; score ${f.s.toFixed(2)}; weight ${f.w}; points ${f.pts.toFixed(2)}`]))}
+  return o;
+}
+
+/* ---------- render ---------- */
+function decisionHTML(o){
+  const d=o.dec;if(!d)return`<div class="card"><h3>Decision</h3><p class="sub">Not enough fundamentals to score this symbol (needs at least 5 of 20 factors). Add a Finnhub key, or try a US-listed stock.</p></div>`;
+  const cls={Buy:'up',Keep:'wn',Sell:'dn'}[d.top],ic=f=>f.s>=.25?'✔':f.s<=-.25?'✖':'–',li=(f,i)=>`<li data-i="${i}"><b>${esc(f.l)}</b> ${esc(f.v)} is ${word(f.s)} <span class="sub">(${esc(f.n)}; ${f.w}% weight, ${f.pts>=0?'+':''}${f.pts.toFixed(1)} pts)</span></li>`;
+  return`<div class="card"><div class="vh"><div><div class="sub">Weighted decision</div><div class="vt ${cls}">${d.top==='Keep'?'Keep / Hold':d.top}</div><div class="sub">${d.close?'Close call: the top two outcomes are within 10 points. ':''}${d.low?'Low confidence: under half the factors had data. ':''}Based on ${d.fs.length} of ${FACT.length} factors (${d.tw}% of total weight).</div></div>
+   <div><div class="big ${d.S>=0?'up':'dn'}">${d.S>=0?'+':''}${(d.S*100).toFixed(0)}</div><div class="sub" style="text-align:right">score, -100 to +100</div></div></div>
+   <div class="pbar"><i style="width:${d.pb}%;background:#15803d">${d.pb>=8?'Buy '+d.pb+'%':''}</i><i style="width:${d.ph}%;background:#b45309">${d.ph>=8?'Keep '+d.ph+'%':''}</i><i style="width:${d.ps}%;background:#b91c1c">${d.ps>=8?'Sell '+d.ps+'%':''}</i></div>
+   <div class="mono sub">Buy ${d.pb}% · Keep ${d.ph}% · Sell ${d.ps}%</div><p>${esc(d.why)}</p>
+   <div class="cols"><div><h4 class="up">Reasons to buy or keep</h4><ul class="r">${d.pos.slice(0,6).map(f=>li(f,'✔')).join('')||'<li data-i="–">No strongly favorable factors.</li>'}</ul></div>
+   <div><h4 class="dn">Reasons for caution or selling</h4><ul class="r">${d.neg.slice(0,6).map(f=>li(f,'✖')).join('')||'<li data-i="–">No strongly unfavorable factors.</li>'}</ul></div></div>
+   ${d.fl.length?`<h4 style="margin-top:16px">Flags</h4><ul class="r">${d.fl.map(f=>`<li data-i="${f[0]}">${esc(f[1])}</li>`).join('')}</ul>`:''}
+   <h4 style="margin-top:16px">Category scores</h4>${d.cs.map(c=>`<div class="cat"><span>${c.k} <span class="sub">${c.w}%</span></span><div class="meter"><i style="${c.s>=0?`left:50%;width:${c.s*50}%;background:var(--up)`:`right:50%;width:${-c.s*50}%;background:var(--dn)`}"></i></div><span>${c.s>=0?'+':''}${(c.s*100).toFixed(0)}</span></div>`).join('')}
+   <details open><summary>Scorecard, every factor</summary><div class="scroll"><table><thead><tr><th>Factor</th><th>Value</th><th></th><th>Weight</th><th>Points</th></tr></thead><tbody>${d.fs.map(f=>`<tr><td>${esc(f.l)} <span class="sub">${f.cat}</span></td><td>${esc(f.v)}</td><td class="${f.s>=.25?'up':f.s<=-.25?'dn':'wn'}">${ic(f)}</td><td>${f.w}%</td><td>${f.pts>=0?'+':''}${f.pts.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></details>
+   <details><summary>How the decision works</summary><p class="sub">Each factor is scored from -1 (very unfavorable) to +1 (very favorable) against fixed benchmarks, then multiplied by its weight: valuation 25%, profitability 20%, growth 20%, financial health 15%, analysts and insiders 10%, momentum 10%. Factors without data are dropped and the rest are re-weighted. The weighted average (the score) is converted into Buy, Keep and Sell percentages with a softmax that favors Keep when the score is near zero. Benchmarks are generic and not sector-adjusted, so banks, REITs, utilities and high-growth firms can look better or worse than they are.</p></details>
+   <div class="disc">Rules-based screening score built from public fundamentals. It is not personalized financial advice and ignores your goals, taxes, position size, price targets, sector context and breaking news. Do your own research or consult a licensed advisor before acting.</div></div>`;
+}
+function body(rep){
+  const o=D,up=o.dp>=0;
+  return`<div class="card"><div class="head"><div><h2>${esc(o.name)}</h2><div class="sub mono">${esc(o.sym)}</div><div>${o.badges.map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div></div>
+   <div style="text-align:right"><div class="price">${o.price?money(o.price,o.cu):'—'}</div>${o.dp!=null?`<div class="mono ${up?'up':'dn'}">${up?'+':''}${num(o.d)} (${up?'+':''}${num(o.dp)}%)</div>`:''}${o.t?`<div class="sub">Quote time ${new Date(o.t*1000).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})}</div>`:''}</div></div></div>
+   ${decisionHTML(o)}
+   <div class="grid">${o.sections.map(([t,r])=>`<div class="card"><h3>${t}</h3>${r.length?`<dl>${r.map(z=>`<div><dt>${z[0]}</dt><dd>${z[1]}</dd></div>`).join('')}</dl>`:'<p class="sub">Not available for this symbol.</p>'}</div>`).join('')}</div>
+   ${o.pe.length?`<div class="card"><h3>Peers</h3><div class="chips">${o.pe.map(s=>rep?`<span class="chip">${esc(s)}</span>`:`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:''}
+   ${o.news.length?`<div class="card news"><h3>News, last 30 days</h3>${o.news.map(n=>`<a href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(n.headline)}</b><br><small>${esc(n.source)} · ${new Date(n.datetime*1000).toLocaleDateString('en',{dateStyle:'medium'})}</small></a>`).join('')}</div>`:''}
+   ${Object.keys(o.M).length?`<details class="card"${rep?' open':''}><summary>All ${Object.keys(o.M).length} metrics</summary>${rep?'':'<input id="mf" placeholder="Filter…" style="margin-top:10px;width:100%">'}<div class="scroll"><table><tbody id="mt">${rep?mrows(''):''}</tbody></table></div></details>`:''}`;
+}
+const mrows=s=>Object.entries(D.M).filter(([k])=>k.toLowerCase().includes(s.toLowerCase())).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${typeof v==='number'?num(v,4):esc(v)}</td></tr>`).join('');
+function render(){$('#out').innerHTML=body(false);if($('#mf')){$('#mt').innerHTML=mrows('');$('#mf').oninput=e=>$('#mt').innerHTML=mrows(e.target.value)}}
+
+/* ---------- load ---------- */
+const say=h=>{$('#msg').hidden=!h;$('#msg').innerHTML=h||''};
+async function load(sym){
+  sym=sym.trim().toUpperCase();if(!sym)return;$('#q').value=sym;history.replaceState(null,'','#'+sym);
+  $('#hero').hidden=$('#out').hidden=$('#expc').hidden=$('#exph').hidden=true;say('');$('#load').hidden=false;D=null;
+  try{
+    if(key()){
+      const now=Date.now(),d=x=>new Date(x).toISOString().slice(0,10),err=[],core=p=>p.catch(e=>{err.push(e);return null}),opt=p=>p.catch(()=>null);
+      const [q,p,m,rc,er,pe,nw,ins]=await Promise.all([core(fh('quote',{symbol:sym})),core(fh('stock/profile2',{symbol:sym})),core(fh('stock/metric',{symbol:sym,metric:'all'})),opt(fh('stock/recommendation',{symbol:sym})),opt(fh('stock/earnings',{symbol:sym})),opt(fh('stock/peers',{symbol:sym})),opt(fh('company-news',{symbol:sym,from:d(now-30*864e5),to:d(now)})),opt(fh('stock/insider-sentiment',{symbol:sym,from:d(now-183*864e5),to:d(now)}))]);
+      if(!q?.c&&!p?.name)throw err[0]||new Error('No data for “'+sym+'”. The free plan covers US-listed stocks and ETFs. Check the ticker.');
+      D=build(sym,q,p,m,rc,er,pe,nw,ins);if(err.length)say('Some sections could not load: '+esc(err[0].message));
+    }else{
+      const m=await yahooLite(sym);
+      if(!m)throw new Error('The keyless route is not reachable right now. Add a free Finnhub key (⚙): it loads directly and is far more reliable.');
+      D=build(sym,{c:m.regularMarketPrice,pc:m.chartPreviousClose,h:m.regularMarketDayHigh,l:m.regularMarketDayLow,t:m.regularMarketTime},{name:m.longName||m.shortName,ticker:m.symbol,exchange:m.fullExchangeName,currency:m.currency},{metric:{'52WeekHigh':m.fiftyTwoWeekHigh,'52WeekLow':m.fiftyTwoWeekLow}});
+      say('Basic quote only. Add a free Finnhub key (⚙) for the full data set and the Buy / Keep / Sell decision.');
+    }
+    $('#load').hidden=true;render();$('#out').hidden=false;$('#expc').hidden=$('#exph').hidden=false;document.title=sym+' · Decision Desk';
+  }catch(e){$('#load').hidden=true;$('#hero').hidden=false;say('<b>Couldn’t load '+esc(sym)+'.</b> '+esc(e.message))}
+}
+
+/* ---------- exports ---------- */
+const stamp=(n=new Date())=>{const z=v=>String(v).padStart(2,'0');return`${n.getFullYear()}${z(n.getMonth()+1)}${z(n.getDate())}-${z(n.getHours())}${z(n.getMinutes())}${z(n.getSeconds())}`};
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Downloaded '+name)}
+$('#expc').onclick=()=>{const q=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['section','item','value'],['Summary','Name',D.name],['Summary','Ticker',D.sym],['Summary','Price',D.price],['Summary','Currency',D.cu],['Summary','Generated',new Date().toISOString()],...D.csv];
+  save(`${D.sym}_data_${stamp()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('#exph').onclick=()=>{const n=new Date(),css=document.querySelector('style').textContent,th=document.documentElement.dataset.theme||'';
+  const html=`<!doctype html><html lang="en" data-theme="${th}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(D.sym)} decision report ${stamp(n)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet"><style>${css}</style></head>
+<body><main><div style="margin-bottom:16px"><h1 style="font-size:28px">Stock decision report: ${esc(D.sym)}</h1><div class="sub">Generated ${esc(n.toLocaleString('en',{dateStyle:'full',timeStyle:'medium'}))} (${n.toISOString()}) · Data: Finnhub · Rules-based screen, not financial advice. Figures are a snapshot at the time shown.</div></div>${body(true)}</main></body></html>`;
+  save(`${D.sym}_report_${stamp(n)}.html`,html,'text/html;charset=utf-8')};
+
+/* ---------- wiring ---------- */
+$('#f').onsubmit=e=>{e.preventDefault();load($('#q').value)};
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c?.dataset.s)load(c.dataset.s)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus();$('#q').select()}});
+const saveKey=v=>{LS.set('fhkey',v.trim());toast('Key saved');sync();if($('#q').value)load($('#q').value)};
+$('#k2s').onclick=()=>saveKey($('#k2').value);
+$('#cfg').onclick=()=>{const v=prompt('Finnhub API key (stored only in this browser). Leave empty to remove:',key());if(v!==null)saveKey(v)};
+function sync(){$('#kb').hidden=!!key();if(key())$('#kh').textContent='Key saved. Enter a ticker above.'}
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);const v=e.target.value.trim();if(v.length<2||!key())return;tm=setTimeout(async()=>{try{const j=await fh('search',{q:v});
+  $('#sg').innerHTML=(j.result||[]).filter(r=>!r.symbol.includes('.')).slice(0,7).map(r=>`<option value="${esc(r.symbol)}">${esc(r.description)}</option>`).join('')}catch{}},350)});
+$('#ex').innerHTML=['AAPL','MSFT','NVDA','TSLA','KO','JPM','SPY'].map(s=>`<button class="chip" data-s="${s}">${s}</button>`).join('');
+theme();sync();const h=decodeURIComponent(location.hash.slice(1));if(h)load(h);
+</script>
+</body>
+</html>
